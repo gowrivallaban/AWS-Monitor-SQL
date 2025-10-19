@@ -1,0 +1,28 @@
+brand:
+  title: "AWS Monitor SQL"
+  # logoUrl: 
+aws:
+  accounts:
+    - name: default
+      profile: default
+  regions: ["us-east-1", "us-west-2"]
+sections:
+  - id: active-sessions
+    name: "Active Sessions"
+    type: table
+    refreshIntervalSec: 15
+    query: |
+      select pid, usename, datname, state, wait_event_type, wait_event, left(query, 120) as query,
+             now() - query_start as running_for
+      from pg_stat_activity
+      where state <> 'idle'
+      order by query_start desc
+      limit 50
+  - id: sample-timeseries
+    name: "Sample Timeseries"
+    type: graph
+    refreshIntervalSec: 30
+    query: |
+      select (now() - make_interval(mins => s)) as ts, round(random()*100, 2) as value
+      from generate_series(0, 60) as s
+      order by ts asc
